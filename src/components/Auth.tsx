@@ -11,6 +11,7 @@ interface AuthProps {
 
 export const Auth: React.FC<AuthProps> = ({ onAuthSuccess }) => {
   const [isSignUp, setIsSignUp] = useState(false);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -29,7 +30,13 @@ export const Auth: React.FC<AuthProps> = ({ onAuthSuccess }) => {
     setMessage(null);
 
     try {
-      if (isSignUp) {
+      if (isForgotPassword) {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/`,
+        });
+        if (error) throw error;
+        setMessage('Check your email for the password reset link!');
+      } else if (isSignUp) {
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -57,7 +64,11 @@ export const Auth: React.FC<AuthProps> = ({ onAuthSuccess }) => {
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold">Balance Tab</CardTitle>
           <CardDescription>
-            {isSignUp ? 'Create a new account' : 'Sign in to your account'}
+            {isForgotPassword
+              ? 'Reset your password'
+              : isSignUp
+              ? 'Create a new account'
+              : 'Sign in to your account'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -86,39 +97,70 @@ export const Auth: React.FC<AuthProps> = ({ onAuthSuccess }) => {
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                disabled={loading}
-                minLength={6}
-              />
-              {isSignUp && (
-                <p className="text-xs text-gray-500">Must be at least 6 characters</p>
-              )}
-            </div>
+            {!isForgotPassword && (
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  disabled={loading}
+                  minLength={6}
+                />
+                {isSignUp && (
+                  <p className="text-xs text-gray-500">Must be at least 6 characters</p>
+                )}
+              </div>
+            )}
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Loading...' : isSignUp ? 'Sign Up' : 'Sign In'}
+              {loading
+                ? 'Loading...'
+                : isForgotPassword
+                ? 'Send Reset Link'
+                : isSignUp
+                ? 'Sign Up'
+                : 'Sign In'}
             </Button>
+
+            {!isForgotPassword && !isSignUp && (
+              <div className="text-center text-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsForgotPassword(true);
+                    setError(null);
+                    setMessage(null);
+                  }}
+                  className="text-blue-600 hover:underline"
+                  disabled={loading}
+                >
+                  Forgot password?
+                </button>
+              </div>
+            )}
 
             <div className="text-center text-sm">
               <button
                 type="button"
                 onClick={() => {
-                  setIsSignUp(!isSignUp);
+                  if (isForgotPassword) {
+                    setIsForgotPassword(false);
+                  } else {
+                    setIsSignUp(!isSignUp);
+                  }
                   setError(null);
                   setMessage(null);
                 }}
                 className="text-blue-600 hover:underline"
                 disabled={loading}
               >
-                {isSignUp
+                {isForgotPassword
+                  ? 'Back to sign in'
+                  : isSignUp
                   ? 'Already have an account? Sign in'
                   : "Don't have an account? Sign up"}
               </button>
