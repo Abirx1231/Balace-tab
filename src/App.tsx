@@ -8,6 +8,7 @@ import { CalendarView } from './components/CalendarView';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
 import { Button } from './components/ui/button';
 import { Plus } from 'lucide-react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 type View = 'clients' | 'client-detail' | 'calendar';
 
@@ -224,6 +225,7 @@ function App() {
         </Tabs>
         )}
       </main>
+      <SpeedInsights />
     </div>
   );
 }
